@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>귤 택배 주문서</title>
+<!--
+  제목용 글꼴(Hahmlet)은 아래 주소의 text= 에 적은 글자만 내려받습니다.
+  제목 글꼴을 쓰는 자리: 「귤 택배 주문서」, 「보내실 곳」과 그 번호, 가격표, 금액, 「주문 잘 받았어요!」, 「주문하신 내용」.
+  이 자리의 문구를 바꾸거나 「설정」 탭에서 상품 이름에 한글을 쓰면, text= 에 없는 글자는 휴대폰의 기본 명조 글꼴로 보입니다.
+  그때는 text= 에 새 글자를 더합니다.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&display=swap&text=%EA%B7%A4%ED%83%9D%EB%B0%B0%EC%A3%BC%EB%AC%B8%EC%84%9C%EB%B0%9B%EB%8A%94%EA%B3%B3%EC%9E%98%EC%95%98%EC%96%B4%EC%9A%94%ED%95%98%EC%8B%A0%EB%82%B4%EC%9A%A9%EC%9B%900123456789kg%2C%21%20%EB%B3%B4%EC%8B%A4">
+<style>
+  /*
+    모양의 기준: 디자인 캔버스의 시안 C(선물 카드)입니다.
+    짙은 초록 머리말과 아래 띠, 명조 제목, 흰 종이 위의 가는 선, 밑줄만 있는 적는 칸으로 구성합니다.
+    귤색은 머리말의 선 그림, 고른 상자 수, 금액, 주문하기 버튼에만 씁니다.
+    이 파일에는 백틱 문자와 달러-중괄호 조합을 쓰지 않습니다. 합치는 단계(build.js)가 이 파일을 통째로 문자열에 넣기 때문입니다.
+  */
+  :root {
+    --ground: #F5F6F1;
+    --paper: #FFFFFF;
+    --ink: #1A211D;
+    --ink-2: #55605A;
+    --deep: #14342B;
+    --deep-on: #C9D3CB;
+    --line: #D9DED4;
+    --line-soft: #E7EAE3;
+    --dots: #8A958D;
+    --peel: #F0A45A;
+    --peel-tint: #FBE6D2;
+    --amount: #B4530F;
+    --danger: #B3261E;
+    --font-body: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Noto Sans KR", sans-serif;
+    --font-serif: "Hahmlet", "AppleMyungjo", "Nanum Myeongjo", "Batang", serif;
+    --gutter: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--font-body); font-size: 18px; line-height: 1.6;
+    word-break: keep-all; overflow-wrap: break-word;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 0 var(--gutter); display: flex; flex-direction: column; }
+  p, h1, h2 { margin: 0; }
+  button { font-family: inherit; cursor: pointer; color: var(--ink); }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--amount); outline-offset: 2px; }
+  .serif { font-family: var(--font-serif); font-weight: 600; }
+  .muted { color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+
+  /* 머리말: 짙은 초록 바탕에 가운데 정렬 */
+  .head { margin: 0 calc(-1 * var(--gutter)); padding: 36px 28px 32px; background: var(--deep); color: #F3F5EF; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .head h1, .head h2 { font-family: var(--font-serif); font-weight: 600; font-size: 34px; line-height: 1.3; letter-spacing: -0.01em; }
+  .head h2:focus { outline: 0; }
+  .head .rule { width: 40px; height: 1.5px; background: var(--peel); }
+  .head p { font-size: 17px; line-height: 1.65; color: var(--deep-on); }
+  main.is-done .hero, main.is-closed #heroLead { display: none; }
+  .preview-note { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 16px; color: var(--ink-2); text-align: center; }
+
+  /* 가격표: 이름과 금액 사이를 점선으로 잇습니다. */
+  .price-block { display: flex; flex-direction: column; gap: 12px; padding: 24px 12px 20px; }
+  .prices { list-style: none; margin: 0; padding: 0; }
+  .prices li { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; font-family: var(--font-serif); font-weight: 600; font-size: 22px; }
+  .prices .p-dots { flex: 1 1 auto; border-bottom: 1.5px dotted var(--dots); transform: translateY(-4px); }
+  .prices .p-price { font-variant-numeric: tabular-nums; }
+  .price-block .muted { text-align: center; }
+
+  /* 첫 화면의 계좌 확인 줄 */
+  .acct { margin: 0 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .acct summary {
+    list-style: none; display: flex; align-items: center; justify-content: center; min-height: 56px; cursor: pointer; text-align: center;
+    font-size: 16px; font-weight: 500; color: var(--deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  }
+  .acct summary::-webkit-details-marker { display: none; }
+  .acct-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 20px; text-align: center; }
+  .account { font-size: 17px; line-height: 1.5; }
+  .acct-num { display: block; font-size: 26px; font-weight: 700; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all; }
+
+  /* 받는 곳: 가는 테두리의 흰 종이 한 장 */
+  .cards { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; }
+  .card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 6px; }
+  .card-head h2 { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 600; font-size: 24px; line-height: 1.3; }
+  .card-head h2:focus { outline: 0; }
+  .card-head .num { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--deep); border-radius: 50%; font-size: 17px; color: var(--deep); }
+  .text-button {
+    min-height: 48px; padding: 0 4px; background: none; border: 0; font-size: 16px; font-weight: 500; color: var(--ink-2);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  }
+  .confirm-remove { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 20px 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--ground); }
+  .confirm-remove p { flex: 1 1 100%; font-weight: 600; }
+  .confirm-remove button { min-height: 48px; padding: 0 20px; border-radius: 4px; font-size: 17px; font-weight: 700; }
+  .confirm-remove .yes { border: 0; background: var(--deep); color: #fff; }
+  .confirm-remove .no { border: 1.5px solid var(--deep); background: var(--paper); color: var(--deep); }
+
+  /* 상자 수: 세 칸이 붙은 수량 칸 */
+  .products { display: flex; flex-direction: column; padding: 0 20px; }
+  .product { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+  .product-name { display: flex; flex-direction: column; min-width: 0; }
+  .product-name b { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .product-name span { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .stepper { display: flex; align-items: stretch; height: 48px; margin-left: auto; flex: 0 0 auto; border: 1.5px solid var(--deep); border-radius: 4px; overflow: hidden; }
+  .stepper button { position: relative; width: 46px; padding: 0; border: 0; border-radius: 0; background: var(--paper); color: var(--deep); font-size: 0; }
+  .stepper button::before, .stepper button.plus::after { content: ""; position: absolute; left: 50%; top: 50%; background: currentColor; border-radius: 1px; }
+  .stepper button::before { width: 14px; height: 1.8px; margin: -0.9px 0 0 -7px; }
+  .stepper button.plus::after { width: 1.8px; height: 14px; margin: -7px 0 0 -0.9px; }
+  .stepper button:active { background: var(--peel-tint); }
+  .stepper button:disabled { color: var(--dots); cursor: default; }
+  .stepper button:focus-visible { outline-offset: -3px; }
+  .stepper .count { min-width: 62px; display: flex; align-items: center; justify-content: center; border-left: 1.5px solid var(--deep); border-right: 1.5px solid var(--deep); font-size: 18px; font-weight: 700; color: var(--ink-2); }
+  .stepper .count output { font-variant-numeric: tabular-nums; }
+  .stepper[data-filled] .count { background: var(--peel-tint); color: var(--ink); }
+  .box-note { margin: 10px 20px 0; }
+  .card > .error { margin: 10px 20px 0; }
+
+  /* 적는 칸: 밑줄만 있습니다. */
+  .field { display: flex; flex-direction: column; margin: 0 20px; padding-top: 18px; }
+  .card > .field:last-child { padding-bottom: 22px; }
+  .field .label { order: 1; font-size: 16px; font-weight: 600; color: var(--ink-2); }
+  .field .hint { order: 2; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .field input, .field textarea {
+    order: 3; width: 100%; border: 0; border-bottom: 1.5px solid var(--deep); border-radius: 0; background: none; color: var(--ink);
+    font: inherit; font-size: 20px; font-weight: 500; line-height: 1.5; padding: 10px 2px; min-height: 48px;
+  }
+  .field textarea { min-height: 76px; resize: none; display: block; }
+  .field input::placeholder { color: #6E7A72; font-weight: 400; }
+  .field input:focus, .field textarea:focus { outline: 0; border-bottom-color: var(--amount); box-shadow: 0 1.5px 0 var(--amount); background: #FDF6EE; }
+  .field [aria-invalid="true"] { border-bottom-color: var(--danger); box-shadow: 0 1.5px 0 var(--danger); }
+  .field .error { order: 4; }
+  .error { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; color: var(--danger); font-size: 16px; font-weight: 600; line-height: 1.5; }
+  .error::before {
+    content: "!"; flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%;
+    background: var(--danger); color: #fff; font-size: 16px; line-height: 20px; text-align: center;
+  }
+
+  .subtotal { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 20px 16px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 16px; }
+  .subtotal b { font-family: var(--font-serif); font-weight: 600; font-size: 24px; color: var(--amount); font-variant-numeric: tabular-nums; }
+
+  .add-wrap { display: flex; flex-direction: column; gap: 8px; padding: 16px 0 20px; text-align: center; }
+  .add { width: 100%; min-height: 54px; padding: 0 16px; background: none; border: 1.5px solid var(--deep); border-radius: 4px; font-size: 17px; font-weight: 700; color: var(--deep); }
+  .add:active { background: var(--paper); }
+
+  /* 아래의 합계 띠 */
+  .totalbar { position: sticky; bottom: 0; margin: 20px calc(-1 * var(--gutter)) 0; padding: 12px 24px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--deep); display: flex; flex-direction: column; gap: 10px; }
+  .bar-status { background: var(--paper); border-radius: 4px; padding: 10px 12px; font-size: 16px; line-height: 1.5; }
+  .bar-status.is-error { color: var(--danger); font-weight: 600; }
+  .bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .totalbar .sum { display: flex; flex-direction: column; min-width: 0; }
+  .totalbar .sum span { font-size: 16px; line-height: 1.4; color: var(--deep-on); }
+  .totalbar .sum b { font-family: var(--font-serif); font-weight: 600; font-size: 28px; line-height: 1.25; color: #FFFFFF; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .primary { min-height: 56px; min-width: 128px; padding: 0 22px; background: var(--peel); color: var(--ink); border: 0; border-radius: 4px; font-size: 20px; font-weight: 700; flex: 0 0 auto; }
+  .primary:active { background: #E0924A; }
+  .primary:disabled { background: #D9C3A8; cursor: default; }
+  .totalbar .primary:focus-visible { outline-color: #fff; }
+  .secondary { align-self: stretch; min-height: 52px; padding: 8px 16px; background: var(--paper); border: 1.5px solid var(--deep); border-radius: 4px; font-size: 17px; font-weight: 700; color: var(--deep); }
+  .secondary[data-copied] { background: var(--ground); }
+
+  /* 주문을 마친 화면 */
+  .done { display: flex; flex-direction: column; padding-bottom: 12px; }
+  .receipt { margin-top: 20px; }
+  .due { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 22px 20px 18px; text-align: center; }
+  .due .due-label { font-size: 16px; color: var(--ink-2); }
+  .due .amount { font-family: var(--font-serif); font-weight: 600; font-size: 48px; line-height: 1.2; letter-spacing: -0.01em; color: var(--amount); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .due .amount.is-long { font-size: 36px; }
+  .pay { display: flex; flex-direction: column; gap: 14px; margin: 0 20px; padding: 18px 0 22px; border-top: 1.5px dotted var(--dots); text-align: center; }
+  .pay .primary { align-self: stretch; background: var(--deep); color: #fff; }
+  .pay .primary:active { background: #0B211B; }
+  .pay .primary[data-copied] { background: #2F6B4A; }
+  .pay .depositor { font-size: 17px; font-weight: 600; }
+  .after { display: flex; flex-direction: column; gap: 4px; padding: 22px 12px 4px; text-align: center; }
+  .list { margin-top: 18px; padding: 18px 20px 4px; }
+  .list-title { font-family: var(--font-serif); font-weight: 600; font-size: 24px; line-height: 1.3; }
+  .summary { list-style: none; margin: 6px 0 0; padding: 0; }
+  .summary li { display: flex; flex-direction: column; padding: 14px 0; border-top: 1px solid var(--line-soft); }
+  .summary li:first-child { border-top: 0; }
+  .summary li b { font-size: 20px; font-weight: 700; }
+  .summary li span { font-size: 16px; color: var(--ink-2); }
+  .summary li .price { color: var(--amount); font-weight: 700; }
+  .done > .muted { padding: 14px 12px 0; text-align: center; }
+
+  /* 맨 아래의 메시지 남기는 칸: 주문 취소나 문의를 받습니다. 주문 화면, 완료 화면, 마감 화면에 모두 나옵니다. */
+  .foot { display: flex; justify-content: center; padding: 12px 0 48px; }
+  .link-button {
+    min-height: 56px; padding: 0 8px; background: none; border: 0;
+    font-size: 16px; font-weight: 500; color: var(--deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  }
+  /* 화면 위에 뜨는 창: 뒤의 화면을 어둡게 가리고, 위쪽에 흰 종이를 띄웁니다. 자판이 올라와도 적는 칸이 가려지지 않게 위쪽에 둡니다. */
+  .sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-start; justify-content: center; padding: 16px 12px; }
+  .sheet-backdrop { position: absolute; inset: 0; background: rgba(20, 52, 43, 0.55); }
+  .sheet-panel { position: relative; width: 100%; max-width: 496px; max-height: 100%; overflow-y: auto; background: var(--paper); border-radius: 6px; animation: sheet-in 0.18s ease-out; }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .sheet-panel { animation: none; } }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 8px 0 20px; }
+  .sheet-head h2 { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .sheet-head h2:focus { outline: 0; }
+  .sheet-close { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 4px; color: var(--ink); }
+  .msg-body { padding: 8px 0 22px; }
+  .msg-body > p { margin: 0 20px; }
+  .msg-body .secondary { display: block; width: calc(100% - 40px); margin: 22px 20px 0; }
+  .msg-body > .error { margin: 12px 20px 0; }
+  .msg-done { font-weight: 600; text-align: center; }
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="top"></div>
+  <header class="head hero">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="25" r="15" fill="none" stroke="#F0A45A" stroke-width="1.6"/>
+      <path d="M22 10 C 24 4, 31 3, 34 6 C 31.5 11, 26 12, 22 10 Z" fill="none" stroke="#F0A45A" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M22 10 V14" stroke="#F0A45A" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <h1>귤 택배 주문서</h1>
+    <div class="rule"></div>
+    <p id="heroLead">보내실 곳을 적어 주시면 입금하실 금액과 계좌를 알려 드려요.</p>
+  </header>
+  <p id="previewNote" class="preview-note" hidden>미리 보기 화면이에요. 여기서 누른 주문은 저장되지 않아요.</p>
+
+  <section id="closedView" hidden>
+    <p id="closedMessage" style="padding: 28px 12px 56px; text-align: center"></p>
+  </section>
+
+  <div id="orderView" hidden>
+    <div class="price-block">
+      <ul id="prices" class="prices"></ul>
+      <p class="muted">가격은 택배비 포함이에요.</p>
+    </div>
+
+    <details id="accountPanel" class="acct">
+      <summary id="panelSummary">이미 주문하셨나요? 입금 계좌 다시 보기</summary>
+      <div class="acct-body">
+        <p id="panelAccount" class="account"></p>
+        <button id="panelCopy" type="button" class="secondary" aria-live="polite">계좌 번호 복사</button>
+        <p id="panelNote" class="muted"></p>
+        <p id="panelBefore" class="muted">아직 주문 전이라면 아래 주문서를 먼저 작성해 주세요.</p>
+      </div>
+    </details>
+
+    <div id="cards" class="cards"></div>
+    <div class="add-wrap">
+      <button id="addButton" type="button" class="add">+ 보내실 곳 추가</button>
+      <p id="addHint" class="muted">여러 곳으로 보내실 때 눌러 주세요.</p>
+    </div>
+
+    <section class="card" id="depositorCard"></section>
+
+    <div class="totalbar">
+      <p id="barStatus" class="bar-status" role="alert" hidden></p>
+      <div class="bar-row">
+        <div class="sum"><span>합계</span><b id="total">0원</b></div>
+        <button id="submitButton" type="button" class="primary">주문하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="doneView" class="done" hidden>
+    <div class="head">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="25" r="15" fill="none" stroke="#F0A45A" stroke-width="1.6"/>
+        <path d="M22 10 C 24 4, 31 3, 34 6 C 31.5 11, 26 12, 22 10 Z" fill="none" stroke="#F0A45A" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M22 10 V14" stroke="#F0A45A" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <h2 id="doneTitle" tabindex="-1">주문 잘 받았어요!</h2>
+      <div class="rule"></div>
+      <p id="doneWhen" hidden></p>
+    </div>
+    <section class="card receipt">
+      <div class="due">
+        <span class="due-label">입금하실 금액</span>
+        <span id="doneAmount" class="amount"></span>
+      </div>
+      <div class="pay">
+        <p id="doneAccount" class="account"></p>
+        <button id="copyButton" type="button" class="primary" aria-live="polite">계좌 번호 복사</button>
+        <p id="doneDepositor" class="depositor"></p>
+      </div>
+    </section>
+    <div class="after">
+      <p>입금이 확인되면 귤을 보내 드릴게요. 감사합니다!</p>
+      <p class="muted">이 화면을 캡처해 두시면 나중에 다시 보기 편해요.</p>
+    </div>
+    <section class="card list">
+      <h2 class="list-title">주문하신 내용</h2>
+      <ul id="doneSummary" class="summary"></ul>
+    </section>
+    <p class="muted">주소나 연락처를 잘못 적으셨다면 아래 '주문 취소 · 문의하기'로 알려 주세요.</p>
+    <button id="againButton" type="button" class="text-button" style="align-self:center; margin-top: 10px">추가로 주문하기</button>
+  </div>
+
+  <footer class="foot">
+    <button id="messageOpen" type="button" class="link-button">주문 취소 · 문의하기</button>
+  </footer>
+
+  <div id="messageSheet" class="sheet" hidden>
+    <div id="messageBackdrop" class="sheet-backdrop"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="messageTitle">
+      <div class="sheet-head">
+        <h2 id="messageTitle" tabindex="-1">주문 취소 · 문의</h2>
+        <button id="messageClose" type="button" class="sheet-close" aria-label="닫기">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="messageBody" class="msg-body">
+        <p id="messageIntro" class="muted">취소하실 주문이나 궁금한 점을 남겨 주세요. 적어 주신 번호로 연락드릴게요.</p>
+        <p id="messageDone" class="msg-done" hidden>잘 받았어요. 적어 주신 번호로 연락드릴게요.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+var SETTINGS = {"open":true,"bankAccount":"","closedMessage":"","maxBoxes":10,"maxRecipients":10,"products":[{"name":"5kg","price":20000},{"name":"10kg","price":30000}]};
+// 화면을 구글 밖에 따로 올릴 때 build.js 가 여기에 서버 주소를 넣습니다. 구글 안에서 열리는 화면에서는 빈 글입니다.
+var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN8441YBEyVu-0j2UwspF9bir68U7VjtISm2rm2thNOx4Xw/exec";
+
+(function () {
+  'use strict';
+
+  // 구글에 올리기 전에 이 파일만 열어 볼 때 쓰는 값입니다. 실제 값은 서버가 SETTINGS 에 넣어 줍니다.
+  var PREVIEW_SETTINGS = {
+    open: true,
+    bankAccount: '미리보기은행 000-0000-0000 (예금주 미리보기)',
+    closedMessage: '',
+    maxBoxes: 10,
+    maxRecipients: 10,
+    products: [
+      { name: '5kg', price: 20000 },
+      { name: '10kg', price: 30000 }
+    ]
+  };
+
+  var isPreview = !SETTINGS;
+  // 따로 올린 화면은 지난번에 서버에서 받아 둔 설정이 있으면 그것으로 먼저 그립니다. 그런 다음 서버에 새 설정을 묻습니다.
+  var SETTINGS_KEY = 'gyulSettings';
+  var settings = (API_URL && loadSavedSettings()) || SETTINGS || PREVIEW_SETTINGS;
+  // 손님이 주문서에 무엇이든 적기 시작하면 true 가 됩니다.
+  var dirty = false;
+
+  // 주문을 마친 내용을 이 기기에 며칠 동안 남겨 둘지 정합니다. 손님이 페이지를 나갔다가 다시 열 때 씁니다.
+  var STORAGE_KEY = 'gyulLastOrder';
+  var KEEP_DAYS = 7;
+  var SLOW_AFTER_MS = 10000;
+  var RETRY_AFTER_MS = 30000;
+
+  var cards = [];
+  var depositorInput;
+  var sending = false;
+  var orderToken = '';
+  var lastOrder = null;
+  var fieldCount = 0;
+  var failCount = 0;
+  var slowTimer = null;
+  var retryTimer = null;
+
+  function byId(id) { return document.getElementById(id); }
+
+  function won(amount) {
+    return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+
+  // 주문서마다 표를 하나 만듭니다. 서버는 같은 표의 주문을 한 번만 적습니다.
+  function newToken() {
+    return String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+  }
+
+  // 연락처를 「010-1234-5678」 모양으로 바꿉니다. 연락처로 볼 수 없으면 빈 글을 돌려줍니다.
+  // src/server.gs 의 normalizePhone 과 같은 규칙입니다.
+  function normalizePhone(value) {
+    var digits = String(value).replace(/[^0-9+]/g, '');
+    if (digits.indexOf('+82') === 0) { digits = '0' + digits.slice(3); }
+    digits = digits.replace(/\D/g, '').replace(/^00/, '0');
+    if (!/^0\d{8,11}$/.test(digits)) { return ''; }
+    if (digits.indexOf('02') === 0) { return digits.replace(/^(02)(\d{3,4})(\d{4})$/, '$1-$2-$3'); }
+    if (digits.length === 12) { return digits.replace(/^(\d{4})(\d{4})(\d{4})$/, '$1-$2-$3'); }
+    return digits.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+  }
+
+  function h(tag, props, children) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (key) {
+      if (key === 'text') {
+        node.textContent = props.text;
+      } else if (key === 'on') {
+        Object.keys(props.on).forEach(function (name) { node.addEventListener(name, props.on[name]); });
+      } else {
+        node.setAttribute(key, props[key]);
+      }
+    });
+    (children || []).forEach(function (child) { node.appendChild(child); });
+    return node;
+  }
+
+  function setError(control, message) {
+    control.errorNode.textContent = message;
+    control.errorNode.hidden = !message;
+    if (message) { control.setAttribute('aria-invalid', 'true'); } else { control.removeAttribute('aria-invalid'); }
+  }
+
+  // 항목 이름, 적는 칸, 안내, 오류 안내를 한 묶음으로 만듭니다.
+  // 화면 낭독기는 항목 이름만 칸의 이름으로 읽고, 안내와 오류는 설명으로 읽습니다.
+  function field(labelText, control, hintText) {
+    fieldCount += 1;
+    var id = 'field' + fieldCount;
+    control.id = id;
+    var nodes = [h('label', { class: 'label', for: id, text: labelText }), control];
+    var described = [];
+    if (hintText) {
+      nodes.push(h('p', { class: 'hint', id: id + 'Hint', text: hintText }));
+      described.push(id + 'Hint');
+    }
+    control.errorNode = h('p', { class: 'error', id: id + 'Error', hidden: '' });
+    nodes.push(control.errorNode);
+    described.push(id + 'Error');
+    control.setAttribute('aria-describedby', described.join(' '));
+    control.addEventListener('input', function () { setError(control, ''); });
+    return h('div', { class: 'field' }, nodes);
+  }
+
+  function cardPrice(card) {
+    return settings.products.reduce(function (sum, product) {
+      return sum + card.boxes[product.name] * product.price;
+    }, 0);
+  }
+
+  function hasContent(card) {
+    return cardPrice(card) > 0 || Boolean(card.name.value.trim() || card.phone.value.trim() || card.address.value.trim() || card.note.value.trim());
+  }
+
+  function refresh() {
+    var total = 0;
+    cards.forEach(function (card, index) {
+      var price = cardPrice(card);
+      var place = '보내실 곳 ' + (index + 1);
+      total += price;
+      card.number.textContent = String(index + 1);
+      card.title.setAttribute('aria-label', place);
+      card.subtotalLabel.textContent = '소계';
+      card.subtotal.textContent = won(price);
+      card.removeButton.setAttribute('aria-label', place + ' 삭제');
+      card.removeButton.hidden = cards.length === 1 || !card.confirmRow.hidden;
+    });
+    byId('total').textContent = won(total);
+    var full = cards.length >= settings.maxRecipients;
+    byId('addButton').hidden = full;
+    byId('addHint').textContent = full
+      ? '한 번에 ' + settings.maxRecipients + '곳까지 주문할 수 있어요. 더 보내실 때는 한 번 더 주문해 주세요.'
+      : '여러 곳으로 보내실 때 눌러 주세요.';
+  }
+
+  function addCard() {
+    var card = { boxes: {} };
+    card.boxError = h('p', { class: 'error', hidden: '' });
+    card.boxNote = h('p', { class: 'muted box-note', hidden: '', text: '한 곳에 ' + settings.maxBoxes + '상자까지 주문할 수 있어요.' });
+
+    var productRows = settings.products.map(function (product) {
+      card.boxes[product.name] = 0;
+      var count = h('output', { text: '0' });
+      var minus = h('button', { type: 'button', 'aria-label': product.name + ' 한 상자 빼기', disabled: '', on: { click: function () { change(-1); } } });
+      var plus = h('button', { type: 'button', class: 'plus', 'aria-label': product.name + ' 한 상자 더하기', on: { click: function () { change(1); } } });
+      var stepper = h('div', { class: 'stepper', role: 'group', 'aria-label': product.name + ' 상자 수' }, [
+        minus,
+        h('span', { class: 'count' }, [count, h('span', { text: '상자' })]),
+        plus
+      ]);
+      function change(delta) {
+        var next = Math.max(0, Math.min(settings.maxBoxes, card.boxes[product.name] + delta));
+        card.boxes[product.name] = next;
+        count.textContent = String(next);
+        if (next > 0) { stepper.setAttribute('data-filled', ''); } else { stepper.removeAttribute('data-filled'); }
+        // 누르던 버튼이 꺼지면 초점이 사라집니다. 반대쪽 버튼으로 초점을 옮깁니다.
+        if (next === 0 && document.activeElement === minus) { plus.focus(); }
+        if (next >= settings.maxBoxes && document.activeElement === plus) { minus.focus(); }
+        minus.disabled = next === 0;
+        plus.disabled = next >= settings.maxBoxes;
+        card.boxNote.hidden = !settings.products.some(function (item) { return card.boxes[item.name] >= settings.maxBoxes; });
+        card.boxError.hidden = true;
+        if (!sending) { setStatus(''); }
+        refresh();
+      }
+      if (!card.firstPlus) { card.firstPlus = plus; }
+      return h('div', { class: 'product' }, [
+        h('div', { class: 'product-name' }, [
+          h('b', { text: product.name }),
+          h('span', { text: '한 상자 ' + won(product.price) })
+        ]),
+        stepper
+      ]);
+    });
+
+    card.name = h('input', { type: 'text', autocomplete: 'off', maxlength: '40' });
+    card.phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'off', maxlength: '30' });
+    card.address = h('textarea', { rows: '2', autocomplete: 'off', maxlength: '200' });
+    card.note = h('textarea', { rows: '2', autocomplete: 'off', maxlength: '200' });
+    card.phone.addEventListener('blur', function () {
+      var formatted = normalizePhone(card.phone.value);
+      if (formatted) { card.phone.value = formatted; }
+    });
+
+    card.number = h('span', { class: 'num', 'aria-hidden': 'true' });
+    card.title = h('h2', { tabindex: '-1' }, [card.number, h('span', { text: '보내실 곳' })]);
+    card.subtotalLabel = h('span', {});
+    card.subtotal = h('b', {});
+    card.removeButton = h('button', { type: 'button', class: 'text-button', text: '삭제', on: { click: function () { askRemove(card); } } });
+    card.confirmYes = h('button', { type: 'button', class: 'yes', text: '삭제', on: { click: function () { removeCard(card); } } });
+    card.confirmRow = h('div', { class: 'confirm-remove', hidden: '' }, [
+      h('p', { text: '이 곳을 삭제할까요? 적으신 내용이 지워져요.' }),
+      card.confirmYes,
+      h('button', { type: 'button', class: 'no', text: '취소', on: { click: function () {
+        card.confirmRow.hidden = true;
+        refresh();
+        card.removeButton.focus();
+      } } })
+    ]);
+
+    card.element = h('section', { class: 'card' }, [
+      h('div', { class: 'card-head' }, [card.title, card.removeButton]),
+      card.confirmRow,
+      h('div', { class: 'products' }, productRows),
+      card.boxNote,
+      card.boxError,
+      field('받는 분 이름', card.name),
+      field('받는 분 연락처', card.phone, '숫자만 적으셔도 돼요. 예: 010-1234-5678'),
+      field('받는 분 주소', card.address, '아파트는 동 · 호수까지 적어 주세요.'),
+      field('배송 요청 사항 (선택)', card.note, '예: 문 앞에 놓아 주세요.'),
+      h('div', { class: 'subtotal' }, [card.subtotalLabel, card.subtotal])
+    ]);
+
+    cards.push(card);
+    byId('cards').appendChild(card.element);
+    refresh();
+    return card;
+  }
+
+  // 적은 내용이 있는 받는 곳은 한 번 더 묻고 뺍니다. 빈 받는 곳은 바로 뺍니다.
+  function askRemove(card) {
+    if (!hasContent(card)) { removeCard(card); return; }
+    card.confirmRow.hidden = false;
+    refresh();
+    card.confirmYes.focus();
+  }
+
+  function removeCard(card) {
+    cards.splice(cards.indexOf(card), 1);
+    card.element.parentNode.removeChild(card.element);
+    refresh();
+    byId('addButton').focus();
+  }
+
+  // 빠진 곳마다 그 자리에 안내를 보여 줍니다. 처음 빠진 곳과 빠진 곳의 수를 돌려줍니다.
+  function validate() {
+    var first = null;
+    var count = 0;
+    function problem(node) { count += 1; if (!first) { first = node; } }
+
+    cards.forEach(function (card) {
+      if (cardPrice(card) === 0) {
+        card.boxError.textContent = '몇 상자 보내실지 골라 주세요.';
+        card.boxError.hidden = false;
+        problem(card.firstPlus);
+      }
+      if (!card.name.value.trim()) { setError(card.name, '받는 분 이름을 적어 주세요.'); problem(card.name); }
+      var phone = card.phone.value.trim();
+      if (!phone) {
+        setError(card.phone, '받는 분 연락처를 적어 주세요.'); problem(card.phone);
+      } else if (!normalizePhone(phone)) {
+        setError(card.phone, '연락처를 다시 확인해 주세요. 예: 010-1234-5678'); problem(card.phone);
+      }
+      if (!card.address.value.trim()) { setError(card.address, '받는 분 주소를 적어 주세요.'); problem(card.address); }
+    });
+    if (!depositorInput.value.trim()) { setError(depositorInput, '입금자명을 적어 주세요.'); problem(depositorInput); }
+    return { first: first, count: count };
+  }
+
+  function collect() {
+    return {
+      token: orderToken,
+      depositor: depositorInput.value.trim(),
+      recipients: cards.map(function (card) {
+        var boxes = {};
+        settings.products.forEach(function (product) { boxes[product.name] = card.boxes[product.name]; });
+        return {
+          name: card.name.value.trim(),
+          phone: normalizePhone(card.phone.value) || card.phone.value.trim(),
+          address: card.address.value.trim(),
+          note: card.note.value.trim(),
+          boxes: boxes
+        };
+      })
+    };
+  }
+
+  // 미리 보기에서 서버 대신 답을 만듭니다.
+  function previewAnswer(order) {
+    var total = 0;
+    var recipients = order.recipients.map(function (recipient) {
+      var names = [];
+      var price = 0;
+      settings.products.forEach(function (product) {
+        var boxes = recipient.boxes[product.name];
+        if (boxes > 0) { names.push(product.name + ' ' + boxes + '상자'); price += boxes * product.price; }
+      });
+      total += price;
+      return { name: recipient.name, products: names.join(', '), price: price };
+    });
+    return { ok: true, total: total, bankAccount: settings.bankAccount, depositor: order.depositor, recipients: recipients };
+  }
+
+  /**
+   * 서버에 주문('order')이나 문의('message')를 보냅니다. 보낼 서버가 없는 미리 보기에서는 false 를 돌려줍니다.
+   * 구글 안에서 열린 화면은 google.script.run 으로 보내고, 따로 올린 화면은 서버 주소(API_URL)로 보냅니다.
+   */
+  function callServer(action, value, onAnswer, onFailure) {
+    if (window.google && google.script && google.script.run) {
+      var run = google.script.run.withSuccessHandler(onAnswer).withFailureHandler(onFailure);
+      if (action === 'order') { run.submitOrder(value); } else { run.submitMessage(value); }
+      return true;
+    }
+    if (API_URL) {
+      // 글의 종류를 text/plain 으로 보내야 브라우저가 구글 서버에 미리 묻는 요청을 하지 않습니다. 구글 서버는 그 요청에 답하지 못합니다.
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, value: value })
+      }).then(function (response) {
+        return response.json();
+      }).then(function (answer) {
+        if (!answer || answer.failed) { onFailure(); } else { onAnswer(answer); }
+      }, function () {
+        onFailure();
+      });
+      return true;
+    }
+    return false;
+  }
+
+  function sendOrder(order, onAnswer, onFailure) {
+    if (!callServer('order', order, onAnswer, onFailure)) {
+      setTimeout(function () { onAnswer(previewAnswer(order)); }, 500);
+    }
+  }
+
+  function loadSavedSettings() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(SETTINGS_KEY));
+      if (saved && Array.isArray(saved.products)) { return saved; }
+    } catch (error) { /* 받아 둔 설정이 없으면 화면에 넣어 둔 설정으로 그립니다. */ }
+    return null;
+  }
+
+  // 화면의 모양을 정하는 값만 견줍니다. 계좌는 화면을 다시 그리지 않고 바꿀 수 있어서 뺍니다.
+  function settingsShape(value) {
+    return JSON.stringify([value.open, value.open ? '' : value.closedMessage, value.maxBoxes, value.maxRecipients, value.products]);
+  }
+
+  /** 따로 올린 화면에서만 씁니다. 서버에서 지금의 설정을 받아서 계좌를 채우고, 가격이나 마감이 바뀌었으면 새 설정으로 다시 그립니다. */
+  function refreshSettings() {
+    fetch(API_URL + '?api=settings').then(function (response) {
+      return response.json();
+    }).then(function (fresh) {
+      if (!fresh || !Array.isArray(fresh.products)) { return; }
+      var changed = settingsShape(fresh) !== settingsShape(settings);
+      var saved = false;
+      try {
+        window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(fresh));
+        saved = window.localStorage.getItem(SETTINGS_KEY) !== null;
+      } catch (error) { /* 저장이 막힌 기기에서는 다시 그리지 않습니다. 서버가 주문을 받을 때 가격과 마감을 다시 확인합니다. */ }
+      settings.bankAccount = fresh.bankAccount;
+      if (settings.open) { renderAccountPanel(); }
+      // 손님이 이미 적기 시작했으면 그대로 둡니다. 적은 내용이 지워지지 않게 하려는 것입니다.
+      if (changed && saved && !dirty && !sending) { window.location.reload(); }
+    }, function () { /* 설정을 받지 못해도 주문서는 그대로 쓸 수 있습니다. */ });
+  }
+
+  // 합계 띠의 바로 위에 안내를 보여 줍니다. 띠가 화면 아래에 붙어 있어서 손님이 어디에 있든 보입니다.
+  function setStatus(message, isError) {
+    var status = byId('barStatus');
+    status.textContent = message;
+    status.hidden = !message;
+    if (isError) { status.classList.add('is-error'); } else { status.classList.remove('is-error'); }
+  }
+
+  function setSending(value) {
+    sending = value;
+    byId('submitButton').disabled = value;
+    byId('submitButton').textContent = value ? '보내는 중' : '주문하기';
+  }
+
+  function clearTimers() {
+    clearTimeout(slowTimer);
+    clearTimeout(retryTimer);
+  }
+
+  function failMessage() {
+    var message = "주문이 전송되지 않았어요. 인터넷 연결을 확인하고 '주문하기'를 다시 눌러 주세요. 여러 번 눌러도 주문은 한 번만 접수돼요.";
+    if (failCount >= 2) { message += ' 계속 안 되면 주문서를 보내 드린 사람에게 알려 주세요.'; }
+    return message;
+  }
+
+  function submit() {
+    if (sending) { return; }
+    setStatus('');
+    var checked = validate();
+    if (checked.first) {
+      setStatus('아직 적지 않은 칸이 있어요. 빨간 글씨를 확인해 주세요.', true);
+      checked.first.scrollIntoView({ block: 'center' });
+      checked.first.focus({ preventScroll: true });
+      return;
+    }
+
+    var order = collect();
+    setSending(true);
+    slowTimer = setTimeout(function () {
+      setStatus('조금만 기다려 주세요. 화면은 닫지 말아 주세요.');
+    }, SLOW_AFTER_MS);
+    retryTimer = setTimeout(function () {
+      setSending(false);
+      setStatus("아직 접수되지 않았어요. '주문하기'를 한 번 더 눌러 주세요. 여러 번 눌러도 주문은 한 번만 접수돼요.", true);
+    }, RETRY_AFTER_MS);
+
+    sendOrder(order, function (answer) {
+      // 이미 끝난 주문서의 답이 늦게 온 경우입니다.
+      if (order.token !== orderToken) { return; }
+      clearTimers();
+      setSending(false);
+      if (!answer || !answer.ok) {
+        setStatus((answer && answer.message) || failMessage(), true);
+        return;
+      }
+      finishOrder(answer, order);
+    }, function () {
+      if (order.token !== orderToken) { return; }
+      clearTimers();
+      setSending(false);
+      failCount += 1;
+      setStatus(failMessage(), true);
+    });
+  }
+
+  function saveLastOrder() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lastOrder)); } catch (error) { /* 저장이 막힌 기기에서는 첫 화면의 계좌 줄이 대신합니다. */ }
+  }
+
+  function loadLastOrder() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+      var fresh = saved && Date.now() - saved.at < KEEP_DAYS * 24 * 60 * 60 * 1000;
+      if (fresh && saved.total > 0 && saved.bankAccount && Array.isArray(saved.recipients)) { return saved; }
+    } catch (error) { /* 저장된 것이 없거나 읽을 수 없으면 새 주문서를 보여 줍니다. */ }
+    return null;
+  }
+
+  function finishOrder(answer, order) {
+    lastOrder = {
+      at: Date.now(),
+      total: answer.total,
+      bankAccount: answer.bankAccount,
+      depositor: answer.depositor,
+      recipients: answer.recipients
+    };
+    // 연락처와 주소는 기기에 남기지 않습니다. 방금 마친 화면에서만 보여 줍니다.
+    saveLastOrder();
+    orderToken = newToken();
+    failCount = 0;
+    setStatus('');
+    showDone(lastOrder, order.recipients, false);
+  }
+
+  // 계좌 글을 은행 이름, 번호, 예금주로 나눠서 넣습니다. 번호를 찾지 못하면 글 전체를 그대로 넣습니다.
+  function accountNumber(text) {
+    var found = String(text).match(/\d[\d-]{5,}\d/);
+    return found ? found[0] : '';
+  }
+
+  function fillAccount(node, text) {
+    var number = accountNumber(text);
+    node.textContent = '';
+    if (!number) { node.textContent = text; return; }
+    var at = text.indexOf(number);
+    node.appendChild(h('span', { text: text.slice(0, at).trim() + ' ' }));
+    node.appendChild(h('b', { class: 'acct-num', text: number }));
+    node.appendChild(h('span', { text: ' ' + text.slice(at + number.length).trim() }));
+  }
+
+  function formatWhen(time) {
+    var date = new Date(time);
+    var hours = date.getHours();
+    var half = hours < 12 ? '오전' : '오후';
+    var hour = hours % 12 === 0 ? 12 : hours % 12;
+    return (date.getMonth() + 1) + '월 ' + date.getDate() + '일 ' + half + ' ' + hour + '시 ' + date.getMinutes() + '분';
+  }
+
+  function showDone(order, details, returning) {
+    byId('doneWhen').textContent = formatWhen(order.at) + '에 주문하셨어요. 다시 작성하지 않으셔도 돼요.';
+    byId('doneWhen').hidden = !returning;
+    byId('doneAmount').textContent = won(order.total);
+    // 큰 귤 안에 금액이 들어갑니다. 백만 원이 넘는 긴 금액은 글자를 줄입니다.
+    byId('doneAmount').classList.toggle('is-long', won(order.total).length > 8);
+    byId('app').classList.add('is-done');
+    fillAccount(byId('doneAccount'), order.bankAccount);
+    byId('doneDepositor').textContent = "'" + order.depositor + "' 이름으로 입금해 주세요.";
+    resetCopyButton(byId('copyButton'));
+
+    var summary = byId('doneSummary');
+    summary.textContent = '';
+    order.recipients.forEach(function (recipient, index) {
+      var lines = [
+        h('b', { text: recipient.name + ' 님께' }),
+        h('span', { text: recipient.products }),
+        h('span', { class: 'price', text: won(recipient.price) })
+      ];
+      if (details && details[index]) {
+        lines.push(h('span', { text: details[index].phone }));
+        lines.push(h('span', { text: details[index].address }));
+      }
+      summary.appendChild(h('li', {}, lines));
+    });
+
+    byId('againButton').hidden = !settings.open;
+    byId('orderView').hidden = true;
+    byId('closedView').hidden = true;
+    byId('doneView').hidden = false;
+    byId('top').scrollIntoView();
+    byId('doneTitle').focus({ preventScroll: true });
+  }
+
+  function resetCopyButton(button) {
+    button.textContent = '계좌 번호 복사';
+    button.removeAttribute('data-copied');
+  }
+
+  function copyAccount(button, text) {
+    var value = accountNumber(text) || String(text);
+    function copied() {
+      button.textContent = '복사됐어요';
+      button.setAttribute('data-copied', '');
+    }
+    function fallback() {
+      var box = h('textarea', { readonly: '' });
+      box.value = value;
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      document.body.removeChild(box);
+      if (ok) { copied(); } else { button.textContent = '계좌 번호를 길게 눌러 복사해 주세요'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(copied, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // 첫 화면의 계좌 줄입니다. 새 손님이 주문하지 않고 입금만 하는 일을 줄이려고 접어 둡니다.
+  // 이 기기에 지난 주문이 있으면 금액과 함께 펼쳐서 보여 줍니다.
+  // 첫 화면의 계좌 줄에 보여 줄 계좌입니다. 설정에 아직 없으면 지난 주문 때 받은 계좌를 씁니다.
+  function panelAccountText() {
+    return settings.bankAccount || (lastOrder && lastOrder.bankAccount) || '';
+  }
+
+  function renderAccountPanel() {
+    var panel = byId('accountPanel');
+    var account = panelAccountText();
+    // 따로 올린 화면은 계좌를 서버에서 받아 옵니다. 받는 동안에도 줄의 자리를 잡아 둡니다. 계좌가 온 뒤에 주문서가 아래로 밀리지 않게 하려는 것입니다.
+    panel.hidden = !account && !API_URL;
+    byId('panelCopy').hidden = !account;
+    if (!account) {
+      byId('panelAccount').textContent = '계좌를 불러오고 있어요. 잠시만 기다려 주세요.';
+      byId('panelNote').textContent = '';
+      return;
+    }
+    fillAccount(byId('panelAccount'), account);
+    resetCopyButton(byId('panelCopy'));
+    if (lastOrder) {
+      byId('panelSummary').textContent = '지난 주문: 입금하실 금액 ' + won(lastOrder.total);
+      byId('panelNote').textContent = "'" + lastOrder.depositor + "' 이름으로 입금해 주세요. 아래 주문서는 추가로 주문하실 때만 작성해 주세요.";
+      byId('panelBefore').hidden = true;
+      panel.open = true;
+    } else {
+      byId('panelSummary').textContent = '이미 주문하셨나요? 입금 계좌 다시 보기';
+      byId('panelNote').textContent = "금액이 기억나지 않으면 맨 아래 '주문 취소 · 문의하기'로 물어봐 주세요.";
+      byId('panelBefore').hidden = false;
+      panel.open = false;
+    }
+  }
+
+  function startOver() {
+    cards.slice().forEach(function (card) { card.element.parentNode.removeChild(card.element); });
+    cards = [];
+    depositorInput.value = '';
+    setError(depositorInput, '');
+    setStatus('');
+    addCard();
+    renderAccountPanel();
+    byId('app').classList.remove('is-done');
+    byId('doneView').hidden = true;
+    byId('orderView').hidden = false;
+    byId('top').scrollIntoView();
+  }
+
+  // 맨 아래의 「주문 취소 · 문의 남기기」 칸을 만듭니다. 이름, 연락처, 남기실 말을 받아서 서버로 보냅니다.
+  function buildMessagePanel() {
+    var name = h('input', { type: 'text', autocomplete: 'off', maxlength: '40' });
+    var phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'off', maxlength: '30' });
+    var text = h('textarea', { rows: '3', maxlength: '500' });
+    var failure = h('p', { class: 'error', role: 'alert', hidden: '' });
+    var button = h('button', { type: 'button', class: 'secondary', text: '보내기' });
+    var token = newToken();
+    var busy = false;
+    var nodes = [
+      field('이름', name, '주문하셨다면 입금자명을 적어 주세요.'),
+      field('연락처', phone, '숫자만 적으셔도 돼요. 예: 010-1234-5678'),
+      field('내용', text, '예: 주소를 바꾸고 싶어요.'),
+      failure,
+      button
+    ];
+    var body = byId('messageBody');
+    nodes.forEach(function (node) { body.insertBefore(node, byId('messageDone')); });
+
+    phone.addEventListener('blur', function () {
+      var formatted = normalizePhone(phone.value);
+      if (formatted) { phone.value = formatted; }
+    });
+
+    function setBusy(value) {
+      busy = value;
+      button.disabled = value;
+      button.textContent = value ? '보내는 중' : '보내기';
+    }
+
+    function fail(message) {
+      setBusy(false);
+      failure.textContent = message;
+      failure.hidden = false;
+    }
+
+    button.addEventListener('click', function () {
+      if (busy) { return; }
+      failure.hidden = true;
+      var first = null;
+      if (!name.value.trim()) { setError(name, '이름을 적어 주세요.'); first = first || name; }
+      if (!phone.value.trim()) {
+        setError(phone, '연락처를 적어 주세요.'); first = first || phone;
+      } else if (!normalizePhone(phone.value)) {
+        setError(phone, '연락처를 다시 확인해 주세요. 예: 010-1234-5678'); first = first || phone;
+      }
+      if (!text.value.trim()) { setError(text, '내용을 적어 주세요.'); first = first || text; }
+      if (first) { first.focus(); return; }
+
+      setBusy(true);
+      var message = { token: token, name: name.value.trim(), phone: normalizePhone(phone.value), text: text.value.trim() };
+      var onAnswer = function (answer) {
+        if (!answer || !answer.ok) {
+          fail((answer && answer.message) || '전송되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+          return;
+        }
+        nodes.forEach(function (node) { node.hidden = true; });
+        byId('messageIntro').hidden = true;
+        byId('messageDone').hidden = false;
+      };
+      var onFailure = function () {
+        fail('전송되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+      };
+      if (!callServer('message', message, onAnswer, onFailure)) {
+        // 미리 보기에서는 서버 없이 받은 것으로 보여 줍니다.
+        setTimeout(function () { onAnswer({ ok: true }); }, 500);
+      }
+    });
+
+    // 창을 열고 닫습니다. 창이 열려 있는 동안에는 뒤의 화면이 움직이지 않게 합니다.
+    var sheet = byId('messageSheet');
+    var opener = byId('messageOpen');
+    function closeSheet() {
+      sheet.hidden = true;
+      document.body.style.overflow = '';
+      opener.focus();
+    }
+    opener.addEventListener('click', function () {
+      sheet.hidden = false;
+      document.body.style.overflow = 'hidden';
+      byId('messageTitle').focus();
+    });
+    byId('messageClose').addEventListener('click', closeSheet);
+    byId('messageBackdrop').addEventListener('click', closeSheet);
+    sheet.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { closeSheet(); }
+    });
+  }
+
+  function start() {
+    byId('previewNote').hidden = !isPreview;
+    buildMessagePanel();
+    orderToken = newToken();
+    lastOrder = loadLastOrder();
+    var isOpen = settings.open && settings.products.length > 0;
+    settings.open = isOpen;
+
+    byId('copyButton').addEventListener('click', function () { copyAccount(byId('copyButton'), lastOrder.bankAccount); });
+    byId('againButton').addEventListener('click', startOver);
+
+    if (isOpen) {
+      settings.products.forEach(function (product) {
+        byId('prices').appendChild(h('li', {}, [
+          h('span', { text: product.name }),
+          h('span', { class: 'p-dots' }),
+          h('span', { class: 'p-price', text: won(product.price) })
+        ]));
+      });
+      depositorInput = h('input', { type: 'text', autocomplete: 'off', maxlength: '40' });
+      byId('depositorCard').appendChild(field(
+        '입금자명',
+        depositorInput,
+        '통장에 찍히는 보내는 분 이름이에요. 입금은 주문을 마친 뒤에 해 주세요.'
+      ));
+      byId('addButton').addEventListener('click', function () {
+        if (cards.length >= settings.maxRecipients) { return; }
+        var card = addCard();
+        card.element.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        card.title.focus({ preventScroll: true });
+      });
+      byId('submitButton').addEventListener('click', submit);
+      // 손님이 빠진 곳을 고치기 시작하면 띠 위의 안내를 지웁니다. 보내는 중의 안내는 지우지 않습니다.
+      byId('orderView').addEventListener('input', function () { dirty = true; if (!sending) { setStatus(''); } });
+      byId('panelCopy').addEventListener('click', function () { copyAccount(byId('panelCopy'), panelAccountText()); });
+      addCard();
+      renderAccountPanel();
+    }
+
+    // 이 기기에서 며칠 안에 주문한 손님에게는 그 주문의 금액과 계좌를 먼저 보여 줍니다.
+    if (lastOrder) {
+      showDone(lastOrder, null, true);
+    } else if (isOpen) {
+      byId('orderView').hidden = false;
+    } else {
+      byId('app').classList.add('is-closed');
+      byId('closedMessage').textContent = settings.closedMessage || '지금은 주문을 받을 수 없어요. 잠시 뒤에 다시 열어 주세요.';
+      byId('closedView').hidden = false;
+    }
+    if (API_URL) { refreshSettings(); }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
