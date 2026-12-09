@@ -13,12 +13,12 @@
 <title>귤 택배 주문서</title>
 <!--
   제목용 글꼴(Hahmlet)은 아래 주소의 text= 에 적은 글자만 내려받습니다.
-  제목 글꼴을 쓰는 자리: 「귤 택배 주문서」, 「보내실 곳」과 그 번호, 가격표, 금액, 「주문 잘 받았어요!」, 「주문하신 내용」.
+  제목 글꼴을 쓰는 자리: 「귤 택배 주문서」, 「주문하시는 분」, 「보내실 곳」과 그 번호, 가격표, 금액, 「주문 잘 받았어요!」, 「주문하신 내용」.
   이 자리의 문구를 바꾸거나 「설정」 탭에서 상품 이름에 한글을 쓰면, text= 에 없는 글자는 휴대폰의 기본 명조 글꼴로 보입니다.
   그때는 text= 에 새 글자를 더합니다.
 -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&display=swap&text=%EA%B7%A4%ED%83%9D%EB%B0%B0%EC%A3%BC%EB%AC%B8%EC%84%9C%EB%B0%9B%EB%8A%94%EA%B3%B3%EC%9E%98%EC%95%98%EC%96%B4%EC%9A%94%ED%95%98%EC%8B%A0%EB%82%B4%EC%9A%A9%EC%9B%900123456789kg%2C%21%20%EB%B3%B4%EC%8B%A4">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&display=swap&text=%EA%B7%A4%ED%83%9D%EB%B0%B0%EC%A3%BC%EB%AC%B8%EC%84%9C%EB%B0%9B%EB%8A%94%EA%B3%B3%EC%9E%98%EC%95%98%EC%96%B4%EC%9A%94%ED%95%98%EC%8B%A0%EB%82%B4%EC%9A%A9%EC%9B%900123456789kg%2C%21%20%EB%B3%B4%EC%8B%A4%EC%8B%9C%EB%B6%84">
 <style>
   /*
     모양의 기준: 디자인 캔버스의 시안 C(선물 카드)입니다.
@@ -31,14 +31,14 @@
     --paper: #FFFFFF;
     --ink: #1A211D;
     --ink-2: #55605A;
-    --deep: #14342B;
-    --deep-on: #C9D3CB;
+    --deep: #2C5446;
+    --deep-on: #D3DCD4;
     --line: #D9DED4;
     --line-soft: #E7EAE3;
     --dots: #8A958D;
-    --peel: #F0A45A;
-    --peel-tint: #FBE6D2;
-    --amount: #B4530F;
+    --peel: #F2B27A;
+    --peel-tint: #FBEBDB;
+    --amount: #B05C26;
     --danger: #B3261E;
     --font-body: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Noto Sans KR", sans-serif;
     --font-serif: "Hahmlet", "AppleMyungjo", "Nanum Myeongjo", "Batang", serif;
@@ -118,6 +118,25 @@
   .confirm-remove .yes { border: 0; background: var(--deep); color: #fff; }
   .confirm-remove .no { border: 1.5px solid var(--deep); background: var(--paper); color: var(--deep); }
 
+  /* 주문하시는 분: 받는 곳과 같은 흰 종이입니다. 번호는 붙이지 않습니다. */
+  .orderer { margin-top: 20px; }
+  .orderer .card-head { padding-bottom: 0; min-height: 54px; }
+
+  /*
+    「주문하시는 분과 같아요」 표시입니다. 켜면 받는 분의 이름과 연락처를 주문하시는 분의 것으로 채웁니다.
+    상자나 바탕색을 두지 않습니다. 밑줄만 있는 적는 칸과 결을 맞추려는 것입니다. 줄 전체를 누를 수 있습니다.
+  */
+  .same { display: flex; align-items: center; gap: 12px; min-height: 50px; margin: 12px 20px 0; padding: 0 2px; font-size: 17px; font-weight: 500; line-height: 1.4; cursor: pointer; }
+  .same input {
+    flex: 0 0 auto; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--deep); border-radius: 4px; background: var(--paper) center / 18px 18px no-repeat;
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+  }
+  .same input:checked {
+    background-color: var(--deep);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5 L7.5 13.2 L14.5 5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .same input:focus-visible { outline: 3px solid var(--amount); outline-offset: 2px; }
+
   /* 상자 수: 세 칸이 붙은 수량 칸 */
   .products { display: flex; flex-direction: column; padding: 0 20px; }
   .product { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
@@ -174,7 +193,7 @@
   .totalbar .sum span { font-size: 16px; line-height: 1.4; color: var(--deep-on); }
   .totalbar .sum b { font-family: var(--font-serif); font-weight: 600; font-size: 28px; line-height: 1.25; color: #FFFFFF; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .primary { min-height: 56px; min-width: 128px; padding: 0 22px; background: var(--peel); color: var(--ink); border: 0; border-radius: 4px; font-size: 20px; font-weight: 700; flex: 0 0 auto; }
-  .primary:active { background: #E0924A; }
+  .primary:active { background: #E3A066; }
   .primary:disabled { background: #D9C3A8; cursor: default; }
   .totalbar .primary:focus-visible { outline-color: #fff; }
   .secondary { align-self: stretch; min-height: 52px; padding: 8px 16px; background: var(--paper); border: 1.5px solid var(--deep); border-radius: 4px; font-size: 17px; font-weight: 700; color: var(--deep); }
@@ -189,8 +208,8 @@
   .due .amount.is-long { font-size: 36px; }
   .pay { display: flex; flex-direction: column; gap: 14px; margin: 0 20px; padding: 18px 0 22px; border-top: 1.5px dotted var(--dots); text-align: center; }
   .pay .primary { align-self: stretch; background: var(--deep); color: #fff; }
-  .pay .primary:active { background: #0B211B; }
-  .pay .primary[data-copied] { background: #2F6B4A; }
+  .pay .primary:active { background: #1F3D33; }
+  .pay .primary[data-copied] { background: #3F8062; }
   .pay .depositor { font-size: 17px; font-weight: 600; }
   .after { display: flex; flex-direction: column; gap: 4px; padding: 22px 12px 4px; text-align: center; }
   .list { margin-top: 18px; padding: 18px 20px 4px; }
@@ -231,9 +250,9 @@
   <div id="top"></div>
   <header class="head hero">
     <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="25" r="15" fill="none" stroke="#F0A45A" stroke-width="1.6"/>
-      <path d="M22 10 C 24 4, 31 3, 34 6 C 31.5 11, 26 12, 22 10 Z" fill="none" stroke="#F0A45A" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M22 10 V14" stroke="#F0A45A" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="22" cy="25" r="15" fill="none" stroke="#F2B27A" stroke-width="1.6"/>
+      <path d="M22 10 C 24 4, 31 3, 34 6 C 31.5 11, 26 12, 22 10 Z" fill="none" stroke="#F2B27A" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M22 10 V14" stroke="#F2B27A" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
     <h1>귤 택배 주문서</h1>
     <div class="rule"></div>
@@ -260,6 +279,10 @@
         <p id="panelBefore" class="muted">아직 주문 전이라면 아래 주문서를 먼저 작성해 주세요.</p>
       </div>
     </details>
+
+    <section class="card orderer" id="ordererCard">
+      <div class="card-head"><h2>주문하시는 분</h2></div>
+    </section>
 
     <div id="cards" class="cards"></div>
     <div class="add-wrap">
@@ -362,6 +385,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
 
   var cards = [];
   var depositorInput;
+  var ordererName;
+  var ordererPhone;
+  // 손님이 입금자명을 주문하시는 분의 이름과 다르게 고치면 true 가 됩니다. 그 전까지는 입금자명이 주문하시는 분의 이름을 따라갑니다.
+  var depositorEdited = false;
   var sending = false;
   var orderToken = '';
   // 주문을 마친 화면에 보여 준 계좌입니다. 「계좌 번호 복사」 버튼이 씁니다.
@@ -515,6 +542,21 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
       if (formatted) { card.phone.value = formatted; }
     });
 
+    // 「주문하시는 분과 같아요」를 켜면 이름과 연락처를 주문하시는 분의 것으로 채웁니다.
+    // 표시를 끄면 채웠던 값을 지웁니다. 손님이 받는 분 칸을 직접 고치면 표시를 끕니다.
+    card.same = h('input', { type: 'checkbox' });
+    card.same.addEventListener('change', function () {
+      if (card.same.checked) {
+        fillFromOrderer(card);
+      } else {
+        if (card.name.value === ordererName.value) { card.name.value = ''; }
+        if (card.phone.value === ordererPhone.value) { card.phone.value = ''; }
+      }
+    });
+    [card.name, card.phone].forEach(function (control) {
+      control.addEventListener('input', function () { card.same.checked = false; });
+    });
+
     card.number = h('span', { class: 'num', 'aria-hidden': 'true' });
     card.title = h('h2', { tabindex: '-1' }, [card.number, h('span', { text: '보내실 곳' })]);
     card.subtotalLabel = h('span', {});
@@ -537,6 +579,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
       h('div', { class: 'products' }, productRows),
       card.boxNote,
       card.boxError,
+      h('label', { class: 'same' }, [card.same, h('span', { text: '주문하시는 분과 같아요' })]),
       field('받는 분 이름', card.name),
       field('받는 분 연락처', card.phone, '숫자만 적으셔도 돼요. 예: 010-1234-5678'),
       field('받는 분 주소', card.address, '아파트는 동 · 호수까지 적어 주세요.'),
@@ -548,6 +591,23 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
     byId('cards').appendChild(card.element);
     refresh();
     return card;
+  }
+
+  // 표시를 켠 받는 곳의 이름과 연락처를 주문하시는 분의 것으로 채웁니다.
+  function fillFromOrderer(card) {
+    card.name.value = ordererName.value;
+    card.phone.value = ordererPhone.value;
+    if (card.name.value.trim()) { setError(card.name, ''); }
+    if (card.phone.value.trim()) { setError(card.phone, ''); }
+  }
+
+  // 주문하시는 분의 칸이 바뀌면, 표시를 켠 받는 곳과 입금자명을 함께 바꿉니다.
+  function ordererChanged() {
+    cards.forEach(function (card) { if (card.same.checked) { fillFromOrderer(card); } });
+    if (!depositorEdited) {
+      depositorInput.value = ordererName.value;
+      if (depositorInput.value.trim()) { setError(depositorInput, ''); }
+    }
   }
 
   // 적은 내용이 있는 받는 곳은 한 번 더 묻고 뺍니다. 빈 받는 곳은 바로 뺍니다.
@@ -570,6 +630,14 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
     var first = null;
     var count = 0;
     function problem(node) { count += 1; if (!first) { first = node; } }
+
+    if (!ordererName.value.trim()) { setError(ordererName, '주문하시는 분 이름을 적어 주세요.'); problem(ordererName); }
+    var ordererPhoneText = ordererPhone.value.trim();
+    if (!ordererPhoneText) {
+      setError(ordererPhone, '주문하시는 분 연락처를 적어 주세요.'); problem(ordererPhone);
+    } else if (!normalizePhone(ordererPhoneText)) {
+      setError(ordererPhone, '연락처를 다시 확인해 주세요. 예: 010-1234-5678'); problem(ordererPhone);
+    }
 
     cards.forEach(function (card) {
       if (cardPrice(card) === 0) {
@@ -594,6 +662,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
     return {
       token: orderToken,
       depositor: depositorInput.value.trim(),
+      orderer: {
+        name: ordererName.value.trim(),
+        phone: normalizePhone(ordererPhone.value) || ordererPhone.value.trim()
+      },
       recipients: cards.map(function (card) {
         var boxes = {};
         settings.products.forEach(function (product) { boxes[product.name] = card.boxes[product.name]; });
@@ -963,12 +1035,25 @@ var API_URL = "https://script.google.com/macros/s/AKfycbz8AqfY3S1w8JsUAESBZmN844
           h('span', { class: 'p-price', text: won(product.price) })
         ]));
       });
+      ordererName = h('input', { type: 'text', autocomplete: 'name', maxlength: '40' });
+      ordererPhone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: '30' });
+      byId('ordererCard').appendChild(field('이름', ordererName));
+      byId('ordererCard').appendChild(field('연락처', ordererPhone, '주문을 확인하면 이 번호로 알려 드려요.'));
+      ordererName.addEventListener('input', ordererChanged);
+      ordererPhone.addEventListener('input', ordererChanged);
+      ordererPhone.addEventListener('blur', function () {
+        var formatted = normalizePhone(ordererPhone.value);
+        if (formatted) { ordererPhone.value = formatted; ordererChanged(); }
+      });
       depositorInput = h('input', { type: 'text', autocomplete: 'off', maxlength: '40' });
       byId('depositorCard').appendChild(field(
         '입금자명',
         depositorInput,
-        '통장에 찍히는 보내는 분 이름이에요. 입금은 주문을 마친 뒤에 해 주세요.'
+        '통장에 찍히는 이름이에요. 다른 분 이름으로 입금하시면 고쳐 주세요. 입금은 주문을 마친 뒤에 해 주세요.'
       ));
+      depositorInput.addEventListener('input', function () {
+        depositorEdited = depositorInput.value !== ordererName.value;
+      });
       byId('addButton').addEventListener('click', function () {
         if (cards.length >= settings.maxRecipients) { return; }
         var card = addCard();
